@@ -1,7 +1,9 @@
+import 'dotenv/config';
 import City from './City';
-import db from './db';
+import { connect, disconnect } from './db';
 
-db.once('open', async () => {
+async function seed() {
+  await connect();
   await City.deleteMany();
 
   const cities = [
@@ -107,7 +109,11 @@ db.once('open', async () => {
   ];
 
   await City.insertMany(cities);
+  console.log(`Inserted ${cities.length} cities.`);
+  await disconnect();
+}
 
-  console.log('data inserted.');
-  process.exit();
+seed().catch((error) => {
+  console.error('Seeding failed:', error.message);
+  process.exit(1);
 });

@@ -1,18 +1,17 @@
+import 'dotenv/config';
 import express from 'express';
-import bodyParser from 'body-parser';
 import City, { ICity } from './City';
-import db from './db';
+import { connect } from './db';
 import dijkstrafun from './dijkstras';
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
-app.use(bodyParser.json());
+app.use(express.json());
 
 interface Neighbors {
   [name: string]: number;
 }
-
 
 app.get('/cities', async (req, res) => {
   try {
@@ -41,9 +40,9 @@ app.post('/calculate-path', async (req, res) => {
   res.json({ shortestPath });
 });
 
-
-db.once('open', () => {
-  app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
+connect()
+  .then(() => app.listen(PORT, () => console.log(`Server is running on port ${PORT}`)))
+  .catch((error) => {
+    console.error('Could not connect to MongoDB:', error.message);
+    process.exit(1);
   });
-});

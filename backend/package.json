@@ -1,26 +1,26 @@
 {
   "name": "dijkstra",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "API for the Dijkstra shortest-path app: cities and road distances in MongoDB, shortest route between two cities.",
+  "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
-    "start":"node dist/index.js",
-    "start-dev" : "nodemon src/index.ts",
-    "seed":"node dist/seed.js",
-    "tsc" : "tsc"
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
+    "seed": "node dist/seed.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@types/express": "^5.0.0",
-    "@types/mongoose": "^5.11.97",
-    "body-parser": "^1.20.3",
+    "dotenv": "^16.4.5",
     "express": "^4.21.1",
-    "mongoose": "^8.8.1",
+    "mongoose": "^8.8.1"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.9.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.6.3"
-    
   }
 }
