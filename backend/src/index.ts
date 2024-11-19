@@ -2,16 +2,12 @@ import 'dotenv/config';
 import express from 'express';
 import City, { ICity } from './City';
 import { connect } from './db';
-import dijkstrafun from './dijkstras';
+import { Graph, shortestPath } from './dijkstra';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
 app.use(express.json());
-
-interface Neighbors {
-  [name: string]: number;
-}
 
 app.get('/cities', async (req, res) => {
   try {
@@ -27,7 +23,7 @@ app.post('/calculate-path', async (req, res) => {
   const { startCity, endCity } = req.body;
 
   const cities: ICity[] = await City.find();
-  const graph: Record<string, Neighbors> = {};
+  const graph: Graph = {};
 
   cities.forEach((city) => {
     graph[city.name] = {};
@@ -36,8 +32,8 @@ app.post('/calculate-path', async (req, res) => {
     });
   });
 
-  const shortestPath = dijkstrafun(graph, startCity, endCity);
-  res.json({ shortestPath });
+  const route = shortestPath(graph, startCity, endCity);
+  res.json(route ?? { path: [], distanceKm: null });
 });
 
 connect()
