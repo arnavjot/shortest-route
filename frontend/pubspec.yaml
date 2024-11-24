@@ -1,5 +1,5 @@
 name: frontend
-description: "A new Flutter project."
+description: "Shortest route between Indian cities with Dijkstra's algorithm, shown on an OpenStreetMap map."
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -12,7 +12,8 @@ dependencies:
     sdk: flutter
   cupertino_icons: ^1.0.8
   http: ^1.2.2
-  provider: ^6.0.0
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
 
 dev_dependencies:
   flutter_test:
@@ -23,5 +24,3 @@ flutter:
   uses-material-design: true
 
   # Add the assets here under the flutter section
-  assets:
-    - assets/map.png

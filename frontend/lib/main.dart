@@ -1,23 +1,24 @@
-import 'package:frontend/screen_list.dart';
 import 'package:flutter/material.dart';
-// import 'package:flutter/rendering.dart';
+
+import 'api.dart';
+import 'route_screen.dart';
 
 void main() {
-  // debugPaintSizeEnabled = true;
-  runApp(const MyApp());
+  runApp(RouteApp(api: HttpRouteApi()));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class RouteApp extends StatelessWidget {
+  final RouteApi api;
+  final bool showMapTiles;
+  const RouteApp({super.key, required this.api, this.showMapTiles = true});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-        title: 'Flutter Demo',
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-          useMaterial3: true,
-        ),
-        home: CityListScreen());
+      title: 'Shortest Route',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo), useMaterial3: true),
+      home: RouteScreen(api: api, showMapTiles: showMapTiles),
+    );
   }
 }
