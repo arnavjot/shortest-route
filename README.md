@@ -1,52 +1,89 @@
-# Dijkstra’s Algorithm based Pathfinding Application 
+# Shortest Route: Dijkstra's algorithm on a map of India
 
-## Overview
-Developed an interactive city navigation app utilizing Dijkstra’s Algorithm to compute the shortest path between cities based on real-world geographic data. The application provides a user-friendly interface for selecting cities and visualizing the shortest path, enhancing the usability of pathfinding algorithms. 
-## Technology Stack
-- **Frontend**: Flutter
-- **Backend**: Node.js with MongoDB
-- **Development Tools**: Android Studio, Visual Studio Code, GitHub
-## Features
-- Shortest Path Calculation: Uses Dijkstra’s Algorithm for optimal route selection between cities.
-- Interactive UI: Built with Flutter to offer an intuitive, mobile-friendly interface.
-- Backend Integration: Powered by a robust Node.js backend and MongoDB database to store and query city connections and distances.
-- Real-Time Updates: Reflects changes dynamically, ensuring accurate path calculations.
-- Visual Map Representation: Displays cities and paths on an interactive map for better visualization.
-# Installation
-## Prerequisites
-- Node.js installed
-- Flutter SDK installed
-- MongoDB setup locally or on the cloud
+A Flutter app that finds the shortest road route between Indian cities with Dijkstra's
+algorithm, backed by a Node.js + TypeScript API and MongoDB. Pick two cities (or tap them on the
+map) and it draws the route on an OpenStreetMap map with the total distance and every stop.
 
-## Backend Setup
-Clone the repository:
+## What it does
+
+- **Shortest route** between any two of 13 cities (Delhi, Mumbai, Bangalore, Chennai, Kolkata,
+  Hyderabad, Pune, Ahmedabad, Jaipur, Chandigarh, Lucknow, Varanasi, Surat), using approximate road
+  distances between neighbouring cities.
+- **Map:** every city and road on OpenStreetMap (`flutter_map`); the route highlighted, start in
+  green, destination in red. Pinch to zoom, drag to pan, tap a city to pick it.
+- **Total distance and stops**, a swap button, and clear loading, error and "no road route" states.
+
+## How it works
+
 ```
-git clone https://github.com/your-username/dijkstra-pathfinding.git
-cd dijkstra-pathfinding/backend
+Flutter app  ──GET /cities──────────▶  Express API  ──(once at startup)──▶  MongoDB
+             ──POST /calculate-path─▶  Dijkstra on the in-memory graph
+             ◀── { path, distanceKm, reachable }
 ```
-Install dependencies:
-```
+
+- **Dijkstra with a binary min-heap**, O((V + E) log V): the closest unfinished city comes off the
+  heap next; a city is final the first time it's popped (older, longer heap entries are skipped).
+  The search stops as soon as the destination is popped, and returns no route if the heap runs out
+  first.
+- **The road network is loaded once** and kept in memory, so a route request makes no database
+  query.
+- **Requests are validated:** missing cities → `400`, unknown cities → `404`; names ignore case and
+  surrounding spaces. The seed script refuses data with one-way roads or roads to cities that
+  don't exist.
+
+## API
+
+| Method | Path | Body / response |
+|---|---|---|
+| `GET` | `/cities` | `[{ name, lat, lng, neighbors: [{ name, distance }] }]`, sorted by name |
+| `POST` | `/calculate-path` | `{ "startCity": "Chandigarh", "endCity": "Bangalore" }` → `{ "path": ["Chandigarh", "Delhi", "Mumbai", "Bangalore"], "distanceKm": 2647, "reachable": true }` |
+| `GET` | `/health` | `{ "status": "ok" }` |
+
+## Run it
+
+**Backend** (Node.js 20+ and a MongoDB database, local or Atlas):
+
+```bash
+cd backend
+cp .env.example .env      # then put your MongoDB connection string in .env
 npm install
+npm run build
+npm run seed              # loads the 13 cities
+npm start                 # http://localhost:3000
 ```
-Start the backend:
-```
-npm start
-```
-## Frontend Setup
-Navigate to the frontend folder:
-```
-cd ../frontend
-```
-Install dependencies:
-```
+
+**App** (Flutter 3.24+):
+
+```bash
+cd frontend
 flutter pub get
+flutter run                                              # Android emulator (reaches your computer at 10.0.2.2)
+flutter run --dart-define=API_URL=http://<your-PC-IP>:3000   # a phone on the same Wi-Fi
 ```
-Run the app:
+
+## Tests
+
+```bash
+cd backend && npm test        # Dijkstra (incl. a brute-force check on random graphs), the heap, the API
+cd frontend && flutter test   # the route screen against a fake backend
 ```
-flutter run
+
+## Project layout
+
 ```
-## Usage
-1. Launch the app on an emulator or physical device.
-2. Select the starting city and destination city from the dropdown menus.
-3. View the calculated shortest path along with intermediate cities on the map.
-4. Interact with the map for a zoomable, detailed view.
+backend/src/
+  dijkstra.ts   minHeap.ts      the algorithm
+  app.ts                         Express routes, validation, in-memory graph
+  cities.ts     graph.ts         the road network and its checks
+  City.ts  db.ts  seed.ts  index.ts
+frontend/lib/
+  route_screen.dart              pickers, result, loading and error states
+  route_map.dart                 OpenStreetMap with cities, roads and the route
+  api.dart  models.dart  config.dart  main.dart
+```
+
+## Limits
+
+- Distances are approximate road distances entered by hand for 13 cities, not live map data.
+- Roads connect neighbouring cities only; there's no traffic, tolls or turn-by-turn directions.
+- The API has no authentication; it's meant to run locally.
