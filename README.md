@@ -6,9 +6,9 @@ map) and it draws the route on an OpenStreetMap map with the total distance and 
 
 ## What it does
 
-- **Shortest route** between any two of 13 cities (Delhi, Mumbai, Bangalore, Chennai, Kolkata,
-  Hyderabad, Pune, Ahmedabad, Jaipur, Chandigarh, Lucknow, Varanasi, Surat), using approximate road
-  distances between neighbouring cities.
+- **Shortest route** between any two of 18 cities (Delhi, Mumbai, Bangalore, Chennai, Kolkata,
+  Hyderabad, Pune, Ahmedabad, Jaipur, Chandigarh, Lucknow, Varanasi, Surat, Bhopal, Patna, Goa, Kochi,
+  Kanyakumari), using approximate road distances between neighbouring cities.
 - **Map:** every city and road on OpenStreetMap (`flutter_map`); the route highlighted, start in
   green, destination in red. Pinch to zoom, drag to pan, tap a city to pick it.
 - **Total distance and stops**, a swap button, and clear loading, error and "no road route" states.
@@ -48,7 +48,7 @@ cd backend
 cp .env.example .env      # then put your MongoDB connection string in .env
 npm install
 npm run build
-npm run seed              # loads the 13 cities
+npm run seed              # loads the 18 cities
 npm start                 # http://localhost:3000
 ```
 
@@ -84,6 +84,6 @@ frontend/lib/
 
 ## Limits
 
-- Distances are approximate road distances entered by hand for 13 cities, not live map data.
+- Distances are approximate road distances entered by hand for 18 cities, not live map data.
 - Roads connect neighbouring cities only; there's no traffic, tolls or turn-by-turn directions.
 - The API has no authentication; it's meant to run locally.
