@@ -4,6 +4,14 @@ A Flutter app that finds the shortest road route between Indian cities with Dijk
 algorithm, backed by a Node.js + TypeScript API and MongoDB. Pick two cities (or tap them on the
 map) and it draws the route on an OpenStreetMap map with the total distance and every stop.
 
+## Screenshots
+
+<p>
+  <img src="docs/screenshots/map.png" width="260" alt="All 18 cities and roads on the map">
+  <img src="docs/screenshots/route.png" width="260" alt="Delhi to Kochi, 2954 km">
+  <img src="docs/screenshots/route-kolkata.png" width="260" alt="Delhi to Kolkata, 1555 km">
+</p>
+
 ## What it does
 
 - **Shortest route** between any two of 18 cities (Delhi, Mumbai, Bangalore, Chennai, Kolkata,
