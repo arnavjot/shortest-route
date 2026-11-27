@@ -1,6 +1,7 @@
 import express, { NextFunction, Request, Response } from 'express';
 import { CityData } from './cities';
-import { Graph, shortestPath } from './dijkstra';
+import { Graph, aStar } from './dijkstra';
+import { straightLineTo } from './geo';
 import { buildGraph } from './graph';
 
 /**
@@ -45,7 +46,7 @@ export function createApp(loadCities: () => Promise<CityData[]>) {
         res.status(400).json({ error: 'startCity and endCity are required' });
         return;
       }
-      const { graph, byKey } = await data();
+      const { cities, graph, byKey } = await data();
       const start = byKey.get(startCity.trim().toLowerCase());
       const end = byKey.get(endCity.trim().toLowerCase());
       const unknown = [!start && startCity, !end && endCity].filter(Boolean);
@@ -53,7 +54,7 @@ export function createApp(loadCities: () => Promise<CityData[]>) {
         res.status(404).json({ error: `Unknown city: ${unknown.join(', ')}` });
         return;
       }
-      const route = shortestPath(graph, start!, end!);
+      const route = aStar(graph, start!, end!, straightLineTo(cities, end!));
       res.json(route ? { ...route, reachable: true } : { path: [], distanceKm: null, reachable: false });
     } catch (error) {
       next(error);

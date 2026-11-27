@@ -27,7 +27,7 @@ map) and it draws the route on an OpenStreetMap map with the total distance and 
 
 ```
 Flutter app  ──GET /cities──────────▶  Express API  ──(once at startup)──▶  MongoDB
-             ──POST /calculate-path─▶  Dijkstra on the in-memory graph
+             ──POST /calculate-path─▶  A* (Dijkstra + a straight-line estimate) on the in-memory graph
              ◀── { path, distanceKm, reachable }
 ```
 
@@ -35,6 +35,18 @@ Flutter app  ──GET /cities──────────▶  Express API  �
   heap next; a city is final the first time it's popped (older, longer heap entries are skipped).
   The search stops as soon as the destination is popped, and returns no route if the heap runs out
   first.
+- **A\* on top of it:** the heap is ordered by km so far **plus the straight-line (haversine) km
+  left** to the destination, so cities in the right direction come out first. A road can't be
+  shorter than the straight line between its ends (a test checks every road in the data), so the
+  estimate never overestimates and A\* still returns the exact shortest route. With an estimate of
+  0 it is plain Dijkstra; both share one search function.
+
+  | Over all 306 routes between the 18 cities (`npm run compare`) | Dijkstra | A\* |
+  |---|---|---|
+  | Cities explored per route, average | 10.0 | **5.4** (46% fewer) |
+  | Routes where A\* explored fewer cities | | 279 of 306, never more |
+  | Delhi → Kolkata | 11 | 5 |
+  | Chandigarh → Bangalore | 15 | 11 |
 - **The road network is loaded once** and kept in memory, so a route request makes no database
   query.
 - **Requests are validated:** missing cities → `400`, unknown cities → `404`; names ignore case and
@@ -74,7 +86,8 @@ flutter run --dart-define=API_URL=http://<your-PC-IP>:3000   # a phone on the sa
 ## Tests
 
 ```bash
-cd backend && npm test        # Dijkstra (incl. a brute-force check on random graphs), the heap, the API
+cd backend && npm test        # Dijkstra (incl. a brute-force check), A* vs Dijkstra on every pair and on random maps, the heap, the API
+cd backend && npm run compare # cities explored: Dijkstra vs A*
 cd frontend && flutter test   # the route screen against a fake backend
 ```
 
@@ -82,7 +95,8 @@ cd frontend && flutter test   # the route screen against a fake backend
 
 ```
 backend/src/
-  dijkstra.ts   minHeap.ts      the algorithm
+  dijkstra.ts   minHeap.ts      Dijkstra and A* (one search, two estimates)
+  geo.ts                         straight-line distance and the A* estimate
   app.ts                         Express routes, validation, in-memory graph
   cities.ts     graph.ts         the road network and its checks
   City.ts  db.ts  seed.ts  index.ts
