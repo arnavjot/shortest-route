@@ -1,5 +1,7 @@
 # Shortest Route: Dijkstra's algorithm on a map of India
 
+![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white) ![Dart](https://img.shields.io/badge/Dart-0175C2?logo=dart&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white) ![OpenStreetMap](https://img.shields.io/badge/OpenStreetMap-7EBC6F?logo=openstreetmap&logoColor=white)
+
 A Flutter app that finds the shortest road route between Indian cities with Dijkstra's
 algorithm, backed by a Node.js + TypeScript API and MongoDB. Pick two cities (or tap them on the
 map) and it draws the route on an OpenStreetMap map with the total distance and every stop.
